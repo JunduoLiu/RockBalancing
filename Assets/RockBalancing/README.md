@@ -1,6 +1,6 @@
 # Rock Balance
 
-Open `Scenes/Balance.unity` and enter Play Mode. The scene creates its camera, base, surrounding ground, UI and session at runtime. It uses the new Input System and URP.
+Open `Scenes/MainMenu.unity` and enter Play Mode. Choose **hilltop** or **arcade**; the upper-left return button in either mode takes you back to the menu. Leaving a mode ends that session, and entering again starts a new one. The original `Scenes/Balance.unity` remains available for development. The game uses the new Input System and URP.
 
 ## Arcade edition
 
@@ -14,7 +14,7 @@ Drag the held stone itself to rotate it. In 设置, choose free rotation or 15°
 
 The perspective camera looks at the standard supply position above the centre of the base. The camera and chamber rise and fall with the tower. Moving the claw and releasing a stone leave the framing steady. In either screen orientation, one original chamber height remains visible below the roof.
 
-With Web selected as the build platform, use `RockBalancing.Editor.BuildGame.BuildWebVariants` to build both editions. Pass `-buildTarget WebGL` when starting Unity in batch mode. Serve `Builds/Web` as one static site and open `/` for the original game or `/arcade/` for STRATA. For a local preview run `python -m http.server 8000 --directory Builds/Web` from the project root and open the corresponding path at `http://localhost:8000`. `BuildWeb` and `BuildArcadeWeb` also build the editions individually.
+With Web selected as the active build platform, use `RockBalancing.Editor.BuildGame.BuildWeb` to build the combined game with MainMenu, Hilltop and Arcade. Pass `-buildTarget WebGL` when starting Unity in batch mode. Serve the complete `Builds/Web` directory as one static site. For a local preview run `python -m http.server 8000 --directory Builds/Web` and open `http://localhost:8000`. `BuildArcadeWeb` optionally creates an arcade-first entry at `/arcade/`, which also includes the menu and Hilltop; `BuildWebVariants` builds both entry points.
 
 ## Arcade cabinet model
 

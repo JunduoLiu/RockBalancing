@@ -61,6 +61,7 @@ namespace RockBalancing
             var view = gameObject.AddComponent<GameView>();
             view.Session = session; view.Input = input; view.Typeface = Typeface;
             view.Build();
+            if (cabinet != null) ModeSelection.AddReturnButton(view);
             session.Initialize(new StoneFactory(StoneMaterial, StoneShapes, arcade: cabinet != null), pedestal.GetComponent<Collider>(), ground.GetComponent<Collider>());
             if (cabinet != null)
             {

@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/RockBalancing/Scenes/MainMenu.unity
+    guid: 4c84ef653686457a8f8dcbc8ba0f769a
+  - enabled: 1
+    path: Assets/Herlilan/Hilltop/Scenes/Hilltop.unity
+    guid: 09c3aa9e703b847469437cb0a06f41f0
+  - enabled: 1
     path: Assets/RockBalancing/Scenes/Balance.unity
     guid: c7551882cf5a9494e88366242d6a4918
   - enabled: 1

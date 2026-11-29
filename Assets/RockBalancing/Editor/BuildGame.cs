@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -26,12 +27,15 @@ namespace RockBalancing.Editor
             ConfigureAssets(bootstrap);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new System.Exception("Could not save playable scene");
-            EditorBuildSettings.scenes = File.Exists(ArcadeScenePath)
-                ? new[] { new EditorBuildSettingsScene(ScenePath, true), new EditorBuildSettingsScene(ArcadeScenePath, true) }
-                : new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            EditorBuildSettings.scenes = new[] {
+                new EditorBuildSettingsScene(ModeSelection.MenuScene, true),
+                new EditorBuildSettingsScene(ModeSelection.HilltopScene, true),
+                new EditorBuildSettingsScene(ArcadeScenePath, true),
+                new EditorBuildSettingsScene(ScenePath, true)
+            };
             AssetDatabase.SaveAssets();
         }
-        public static void BuildWeb() => BuildWebVariant(ScenePath, WebOutput, "original", "Rock Balance");
+        public static void BuildWeb() => BuildWebVariant(ModeSelection.MenuScene, WebOutput, "original", "Rock Balance");
         public static void BuildArcadeWeb() =>
             BuildWebVariant(ArcadeScenePath, Path.Combine(WebOutput, "arcade"), "arcade", "STRATA");
 
@@ -62,7 +66,8 @@ namespace RockBalancing.Editor
                 PlayerSettings.defaultWebScreenHeight = 900;
                 PlayerSettings.SetTemplateCustomValue(WebVariantVariable, variant);
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-                    scenes = new[] { scenePath }, locationPathName = output, target = BuildTarget.WebGL,
+                    scenes = new[] { scenePath, ModeSelection.MenuScene, ModeSelection.HilltopScene, ArcadeScenePath }
+                        .Distinct().ToArray(), locationPathName = output, target = BuildTarget.WebGL,
                     options = BuildOptions.None
                 });
                 if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)

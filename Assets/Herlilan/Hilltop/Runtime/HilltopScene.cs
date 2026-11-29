@@ -45,6 +45,7 @@ namespace Herlilan.Hilltop
             // Preserve the shared observation range, movement, collision and release rules.
             Input.FollowSpeed=2;Input.OrbitSensitivity=.2f;
             View=gameObject.AddComponent<GameView>();View.Session=Session;View.Input=Input;View.Typeface=Typeface;View.Build();
+            ModeSelection.AddReturnButton(View);
             Session.Initialize(new HilltopStoneFactory(StoneMaterial,Shapes),Platform,Meadow);
             var share=gameObject.AddComponent<ShareController>();share.Session=Session;share.View=View;share.Input=Input;share.Initialize();
             var presentation=gameObject.AddComponent<HilltopInterface>();presentation.Initialize(this);

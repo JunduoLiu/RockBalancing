@@ -2,6 +2,8 @@
 
 面向手机浏览器的轻量 Unity 3D 叠石头小游戏。首版玩法已实现，正在进行设备验收。
 
+**Hilltop + Arcade 合集（2026-11-29）**：[免登录试玩](https://rock-balancing-hilltop-arcade.drinkmorewater0001.chatgpt.site/)。从新主菜单选择模式，场景左上角返回。Sites 版本 1；WebGL 构建成功，匿名 GET 与核心资源哈希验证通过。浏览器交互与手机实机验收待补。
+
 **上一版免登录试玩（#36）**　[STRATA 街机版](https://xybuilds.github.io/strata-rock-arcade/arcade/) · [同一构建的原版](https://xybuilds.github.io/strata-rock-arcade/)。
 
 [打开公开测试版](https://rock-balance-playtest-20261110.burblingcrow1.chatgpt.site/)（无需登录）。当前为站点版本 **2**，游戏构建对应 `0348d9c`，包含 #22–25 的扁石、摇杆、独立释放及三维观察迭代。见[本轮构建与桌面预检证据](docs/experiments/issue-26-web-preflight.md)和 [Issue #26](https://github.com/JunduoLiu/RockBalancing/issues/26)；三项 iPhone＋Chrome 真机验收待测，[PR #21](https://github.com/JunduoLiu/RockBalancing/pull/21) 仍为草稿且未合并。

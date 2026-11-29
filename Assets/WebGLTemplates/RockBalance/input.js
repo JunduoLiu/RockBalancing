@@ -6,7 +6,7 @@
   const movement=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown']);
   const pressed=new Set();
   function send(method,value='') {
-    if(host.gameInstance)host.gameInstance.SendMessage('Rock Balancing',method,value);
+    if(host.gameInstance)host.gameInstance.SendMessage('Browser input',method,value);
   }
   function ownsKeys() { return document.hasFocus()&&!document.hidden&&document.activeElement===canvas&&panel.hidden; }
   function cancel() { pressed.clear();send('CancelForFocusLoss'); }
