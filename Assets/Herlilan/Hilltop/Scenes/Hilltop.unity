@@ -2241,7 +2241,6 @@ MonoBehaviour:
     FlatProbability: 0.85
     MinimumThicknessRatio: 0.18
     MaximumThicknessRatio: 0.28
-  MinimalControls: 1
 --- !u!4 &1625461216
 Transform:
   m_ObjectHideFlags: 0

@@ -42,6 +42,7 @@ namespace RockBalancing
         }
         public bool Adjusting;
         [Min(.01f)] public float RotationSensitivity=.45f;
+        public bool TapToRelease { get; set; }
         [Min(.01f)] public float OrbitSensitivity=.25f;
         [Range(0, .9f)] public float JoystickDeadZone=.12f;
         [Min(.01f)] public float MaximumPlanarSpeed=.35f;
@@ -57,6 +58,7 @@ namespace RockBalancing
         Vector3 target = new Vector3(0, .3f, 0);
         Vector2 start, previous;
         bool active, dragged, blocked, rotating;
+        double gestureStartedAt;
         bool requireNeutral;
         bool focusLost, paused, browserFocused = true;
         Vector2 keyboardPlanar;
@@ -210,7 +212,8 @@ namespace RockBalancing
             {
                 if (touchId != first.touchId.ReadValue())
                 {
-                    if (Cabinet != null && first.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Began) return;
+                    if ((Cabinet != null || TapToRelease) &&
+                        first.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Began) return;
                     touchId = first.touchId.ReadValue();
                     Begin(first.position.ReadValue());
                 }
@@ -220,11 +223,14 @@ namespace RockBalancing
             if (touchId != -1)
             {
                 var end=previous;
+                bool completed=false;
                 if(touch!=null)foreach(var t in touch.touches)if(t.touchId.ReadValue()==touchId)
                 {
-                    end=t.position.ReadValue();break;
+                    end=t.position.ReadValue();
+                    completed=t.phase.ReadValue()==UnityEngine.InputSystem.TouchPhase.Ended;
+                    break;
                 }
-                End(end);touchId=-1;return;
+                End(end,completed);touchId=-1;return;
             }
             if (total > 0 && !arcadeMouseGesture) return;
             var mouse = Mouse.current;
@@ -270,6 +276,7 @@ namespace RockBalancing
         void Begin(Vector2 position)
         {
             start = previous = position;
+            gestureStartedAt = Time.unscaledTimeAsDouble;
             dragged = false;
             stepAxis = Vector3.zero;
             stepTravel = blockedStepDirection = 0;
@@ -333,7 +340,7 @@ namespace RockBalancing
                 cabinetAzimuth = Mathf.DeltaAngle(0, cabinetAzimuth + travel);
                 return;
             }
-            if (!dragged && (p - start).magnitude > Mathf.Max(8, Screen.height * .008f))
+            if (!dragged && BeyondDragThreshold(p))
             {
                 dragged = true;
                 if (Cabinet != null && rotating) delta = p - start;
@@ -390,10 +397,18 @@ namespace RockBalancing
             }
         }
 
-        void End(Vector2 p)
+        bool BeyondDragThreshold(Vector2 p) => (p - start).magnitude > Mathf.Max(8, Screen.height * .008f);
+
+        void End(Vector2 p, bool completed = true)
         {
             if (orbitingCabinet || StepRotationTarget != null || (Cabinet != null && active && rotating && CanAdjust)) Move(p);
+            var pressedStone = selected;
+            bool release = TapToRelease && completed && active && rotating && !blocked && !dragged &&
+                pressedStone != null && Time.unscaledTimeAsDouble - gestureStartedAt <= .35 &&
+                !BeyondDragThreshold(p) && !IsUI(p) &&
+                ObservationHit(ViewCamera.ScreenPointToRay(p), out var hit) && hit.collider == pressedStone.Shape;
             CancelGesture();
+            if (release) ActOnStone(pressedStone, false);
         }
         public void HoldPlanar(bool held)
         {

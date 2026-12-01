@@ -57,12 +57,8 @@ namespace RockBalancing
             panel.SetActive(false);
         }
 
-        public void Layout(float size, float gap, float scale)
+        public void LayoutDialog(float scale)
         {
-            var menu = (RectTransform)MenuButton.transform;
-            menu.pivot = Vector2.zero;
-            menu.sizeDelta = Vector2.one * size;
-            menu.anchoredPosition = new Vector2(size + gap, 0);
             dialog.sizeDelta = new Vector2(
                 Mathf.Min(root.rect.width * .88f, Mathf.Max(320, 260 / scale)),
                 Mathf.Min(root.rect.height * .9f, Mathf.Max(220, 185 / scale)));

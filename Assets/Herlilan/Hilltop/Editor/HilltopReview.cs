@@ -77,7 +77,8 @@ namespace Herlilan.Hilltop.Editor
                     Require(scene.Session.Base==scene.Platform && scene.Session.Ground==scene.Meadow,"Shared session uses the visible platform and hill colliders.");
                     Require(QualitySettings.renderPipeline==scene.Pipeline,"Scene-local render pipeline is active.");
                     Require(scene.ViewCamera.GetUniversalAdditionalCameraData().renderPostProcessing,"Camera post-processing is enabled.");
-                    Require(!scene.View.ReleaseButton.gameObject.activeSelf,"Minimal preview has no permanent release button.");
+                    Require(scene.Input.TapToRelease && !scene.View.ReleaseButton.IsActive() && !scene.View.DiscardButton.IsActive(),
+                        "Hilltop uses tap-to-release and hides the release and discard buttons.");
                     Capture(scene,"hilltop-empty",1440,900);stage=1;
                 }
                 else if(stage==1)

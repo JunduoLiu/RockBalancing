@@ -22,6 +22,9 @@ namespace RockBalancing
         GameObject feedbackPanel;
         GameObject controls, confirmation;
         RectTransform actionBar;
+        RectTransform modeHeader;
+        Button returnButton;
+        const float ModeHeaderInset = 16;
         ArcadeConsole arcadeConsole;
         ArcadeSettings arcadeSettings;
         ArcadeRotationRing[] rotationRings;
@@ -187,12 +190,33 @@ namespace RockBalancing
             rect.gameObject.AddComponent<IconButtonPresentation>().Initialize(this, button, title, icon, ink);
             return button;
         }
+        internal void AddReturnButton(UnityEngine.Events.UnityAction action)
+        {
+            modeHeader = Panel(Root, "Mode header", Vector2.zero, Vector2.one, Color.clear, false);
+            modeHeader.SetAsFirstSibling();
+            modeHeader.gameObject.AddComponent<NavigationSafeArea>();
+            actionBar.SetParent(modeHeader, false);
+            HeightLabel.transform.SetParent(modeHeader, false);
+            HeightLabel.alignment = TextAnchor.MiddleCenter;
+            returnButton = ButtonAt(modeHeader, "<", Vector2.zero, Vector2.one, action);
+            returnButton.name = "Return to mode selection";
+            returnButton.GetComponentInChildren<Text>().resizeTextMaxSize = 24;
+            if (arcadeSettings != null) arcadeSettings.MenuButton.transform.SetParent(modeHeader, false);
+        }
+
         void UpdateActionLayout()
         {
             // Keep at least 48 screen pixels even in short/narrow windows; the old
             // percentage-only header made Share less than 44 px wide on a phone.
             float scale = Mathf.Max(.01f, Root.GetComponent<Canvas>().scaleFactor);
             float size = Mathf.Max(48, 48 / scale), gap = Mathf.Max(8, 8 / scale);
+            if (modeHeader != null && modeHeader.rect.width > 0)
+            {
+                float width = modeHeader.rect.width;
+                gap = Mathf.Min(gap, width * .025f);
+                float available = width - 2 * ModeHeaderInset - 4 * gap;
+                size = Mathf.Min(size, Mathf.Max(1, (available - Mathf.Min(64 / scale, width * .24f)) / 4));
+            }
             float actionWidth = size * 2 + gap;
             actionBar.sizeDelta = new Vector2(actionWidth, size);
             var restart = (RectTransform)RestartButton.transform;
@@ -201,9 +225,11 @@ namespace RockBalancing
             restart.sizeDelta = share.sizeDelta = Vector2.one * size;
             restart.anchoredPosition = Vector2.zero;
             share.anchoredPosition = new Vector2(size + gap, 0);
-            arcadeSettings?.Layout(size, gap, scale);
-            HeightLabel.rectTransform.anchorMax = new Vector2(
-                Mathf.Min(.63f, .94f - (actionWidth + gap) / Root.rect.width), .98f);
+            arcadeSettings?.LayoutDialog(scale);
+            if (modeHeader != null) LayoutModeHeader(size, gap, actionWidth);
+            else
+                HeightLabel.rectTransform.anchorMax = new Vector2(
+                    Mathf.Min(.63f, .94f - (actionWidth + gap) / Root.rect.width), .98f);
             if (arcadeConsole != null) return;
             float height = Mathf.Max(Root.rect.height * .065f, 48 / scale);
             LayoutStoneAction(ReleaseButton, height);
@@ -212,6 +238,35 @@ namespace RockBalancing
             float bottom = Mathf.Max(.27f, .18f + (height + gap) / Root.rect.height);
             feedback.anchorMin = new Vector2(.06f, bottom);
             feedback.anchorMax = new Vector2(.94f, bottom + .07f);
+        }
+        void LayoutModeHeader(float size, float gap, float actionWidth)
+        {
+            const float inset = ModeHeaderInset;
+            var topLeft = new Vector2(0, 1);
+            var topRight = new Vector2(1, 1);
+            actionBar.anchorMin = actionBar.anchorMax = topRight;
+            actionBar.anchoredPosition = new Vector2(-inset, -inset);
+
+            var back = (RectTransform)returnButton.transform;
+            back.anchorMin = back.anchorMax = topLeft;
+            back.pivot = topLeft;
+            back.anchoredPosition = new Vector2(inset, -inset);
+            back.sizeDelta = Vector2.one * size;
+            if (arcadeSettings != null)
+            {
+                var settings = (RectTransform)arcadeSettings.MenuButton.transform;
+                settings.anchorMin = settings.anchorMax = topLeft;
+                settings.pivot = topLeft;
+                settings.anchoredPosition = new Vector2(inset + size + gap, -inset);
+                settings.sizeDelta = Vector2.one * size;
+            }
+
+            float labelInset = Mathf.Min(modeHeader.rect.width * .5f, inset + actionWidth + gap);
+            var label = HeightLabel.rectTransform;
+            label.anchorMin = topLeft;
+            label.anchorMax = topRight;
+            label.offsetMin = new Vector2(labelInset, -inset - size);
+            label.offsetMax = new Vector2(-labelInset, -inset);
         }
         static void LayoutStoneAction(Button button, float height)
         {

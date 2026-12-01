@@ -17,7 +17,6 @@ namespace Herlilan.Hilltop
         public Font Typeface;
         public UniversalRenderPipelineAsset Pipeline;
         public StoneShapeSettings Shapes=new StoneShapeSettings();
-        public bool MinimalControls=true;
         public GameSession Session { get; private set; }
         public GameInput Input { get; private set; }
         public GameView View { get; private set; }
@@ -42,6 +41,7 @@ namespace Herlilan.Hilltop
             Session=new GameObject("Shared game session").AddComponent<GameSession>();
             Session.transform.SetParent(transform,false);
             Input=gameObject.AddComponent<GameInput>();Input.Session=Session;Input.ViewCamera=ViewCamera;
+            Input.TapToRelease=true;
             // Preserve the shared observation range, movement, collision and release rules.
             Input.FollowSpeed=2;Input.OrbitSensitivity=.2f;
             View=gameObject.AddComponent<GameView>();View.Session=Session;View.Input=Input;View.Typeface=Typeface;View.Build();

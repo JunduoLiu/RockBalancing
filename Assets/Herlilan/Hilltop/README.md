@@ -1,7 +1,7 @@
 # Scene 2 — Hilltop
 
 A playable visual study for the existing Rock Balancing game: a rounded grassy
-summit, a natural stone base, softly lit low-poly pebbles, a pale blue / sage
+summit, toon-shaded low-poly stones, a pale blue / sage
 horizon and gently moving grass. This follows the updated Hilltop brief.
 
 ## Open and play
@@ -11,15 +11,14 @@ then press Play. Click the Game view to give it input focus.
 
 | Control | Action |
 | --- | --- |
-| Left round joystick / WASD | Move the pending stone horizontally |
+| Round joystick / WASD | Move the pending stone horizontally |
 | Adjacent vertical control / up and down arrows | Raise or lower the stone |
 | Drag the pending stone | Rotate it |
 | Drag the scenery | Orbit the camera |
 | Mouse wheel / two-finger pinch | Zoom |
-| Space | Release the current stone |
+| Tap or click the pending stone / Space | Release the current stone |
 | Backspace | Discard the current stone |
-| R | Open the existing restart confirmation |
-| Tab | Show or hide the original release, discard, restart and share controls |
+| Restart button / R | Open the restart confirmation |
 | 1 / 2 / 3 / 4 | Blend to morning / noon / golden hour / overcast lighting |
 | L | Toggle automatic lighting cycling (10 seconds per look by default) |
 
@@ -40,8 +39,7 @@ long shadows; overcast reduces direct light and shadow contrast.
 Lighting uses runtime copies of the sky material and all volume overrides.
 Disabling the component restores the original sun, atmosphere and asset
 references. It does not edit the shared gameplay, project settings or authored
-materials. The game keeps its minimal two-control interface; the lighting
-panel is an editor tool, not part of the mobile UI.
+materials. The lighting panel is available in the Unity editor.
 
 **Herlilan → Hilltop → Capture and validate lighting** starts a dedicated
 Play Mode review, captures the four looks from the same camera, checks
@@ -49,19 +47,15 @@ transitions, cycling, manual adjustments and cleanup, then stops Play Mode.
 Results are written to `Review/lighting-validation.md`, with actual renders
 in `Review/lighting-0.png` through `lighting-3.png`.
 
-The default minimal view is a **desktop visual prototype** with two permanent
-movement controls. On touch-only devices, disable `Minimal Controls` on the
-scene root to expose the existing action buttons. A two-control-only mobile
-release gesture has not been defined by this study. Device builds and native
-multi-touch have not been validated here.
+The joystick and height control form a centered group at the bottom of the
+screen. Tap the pending stone to release it on a phone.
 
 ## Art and rendering
 
 - The existing `StoneFactory`, `PebbleMesh`, `GameSession`, `GameInput`,
   `GameView` and `ShareController` supply gameplay, physics and measurement.
-- Stones retain the shared low-poly contact geometry. The new stone shader
-  adds object-space mineral variation, fine grain, sparse veins and a matte
-  PBR surface; no downloaded textures or paid assets are needed.
+- Stones retain the shared low-poly contact geometry. The stone shader uses
+  three lighting bands with subtle mineral variation, cast shadows and fog.
 - A beveled stone platform and a smooth radial hill replace the test ground.
   Both have matching mesh colliders. Grass is visual only.
 - 26,400 grass blades are divided into twelve meshes. Root-to-tip bending and

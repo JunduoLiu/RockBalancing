@@ -104,17 +104,7 @@ namespace RockBalancing
             navigation.transform.SetParent(view.transform, false);
             // Gameplay only needs the return control, not the menu's Start routine.
             navigation.enabled = false;
-            navigation.Typeface = view.Typeface;
-            var root = navigation.CreateCanvas();
-            var back = navigation.Button(root, "<", new Vector2(0, 1), new Vector2(48, 48));
-            back.name = "Return to mode selection";
-            var rect = (RectTransform)back.transform;
-            rect.pivot = new Vector2(0, 1);
-            rect.anchoredPosition = new Vector2(16, -16);
-            back.onClick.AddListener(() => navigation.Open(MenuScene));
-            // Keep the arcade score clear of the navigation hit target.
-            if (view.Input.Cabinet != null)
-                ((RectTransform)view.HeightLabel.transform).anchorMin = new Vector2(.20f, .87f);
+            view.AddReturnButton(() => navigation.Open(MenuScene));
         }
 
         RectTransform CreateCanvas()

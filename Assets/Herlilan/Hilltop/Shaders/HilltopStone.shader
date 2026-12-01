@@ -22,7 +22,6 @@ Shader "Herlilan/Hilltop/Natural Stone"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
-            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
@@ -50,24 +49,18 @@ Shader "Herlilan/Hilltop/Natural Stone"
             {
                 float3 p=i.local*_Scale;
                 float broad=Noise(p*0.72);
-                float mineral=Noise(p*4.7);
-                float grain=Noise(p*19);
-                float band=sin((p.y+p.x*.23+Noise(p*.63)*1.8)*4.5)*.5+.5;
-                float paleVein=pow(saturate(1-abs(band-.57)*20),3)*.07;
-                half3 albedo=_BaseColor.rgb*(.91+_Grain*((broad-.5)*.48+(mineral-.5)*.25+(grain-.5)*.13));
-                albedo+=paleVein*_Grain;
-                SurfaceData surface=(SurfaceData)0;
-                surface.albedo=albedo; surface.alpha=1; surface.metallic=0;
-                surface.specular=half3(.04,.04,.04); surface.smoothness=_Smoothness;
-                surface.normalTS=half3(0,0,1); surface.occlusion=1;
-                InputData data=(InputData)0;
-                data.positionWS=i.positionWS; data.positionCS=i.positionCS;
-                data.normalWS=normalize(i.normalWS); data.viewDirectionWS=GetWorldSpaceNormalizeViewDir(i.positionWS);
-                data.shadowCoord=TransformWorldToShadowCoord(i.positionWS);
-                data.bakedGI=SampleSH(data.normalWS); data.normalizedScreenSpaceUV=GetNormalizedScreenSpaceUV(i.positionCS);
-                data.shadowMask=half4(1,1,1,1);
-                half4 color=UniversalFragmentPBR(data,surface);
-                color.rgb=MixFog(color.rgb,i.fog); return color;
+                half3 albedo=_BaseColor.rgb*(1+_Grain*(broad-.5)*.16);
+                #if defined(_MAIN_LIGHT_SHADOWS_SCREEN)
+                    float4 shadowCoord=ComputeScreenPos(TransformWorldToHClip(i.positionWS));
+                #else
+                    float4 shadowCoord=TransformWorldToShadowCoord(i.positionWS);
+                #endif
+                Light sun=GetMainLight(shadowCoord);
+                half incidence=dot(normalize(i.normalWS),sun.direction);
+                half band=.12h+.32h*step(.18h,incidence)+.40h*step(.62h,incidence);
+                half3 ambient=half3(.32h,.38h,.42h);
+                half3 color=albedo*(ambient+sun.color*band*sun.shadowAttenuation);
+                return half4(MixFog(color,i.fog),1);
             }
             ENDHLSL
         }

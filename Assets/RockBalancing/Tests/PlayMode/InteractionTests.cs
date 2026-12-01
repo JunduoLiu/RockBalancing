@@ -74,6 +74,30 @@ namespace RockBalancing.Tests
             Assert.That(Vector3.Distance(cameraPosition,input.ViewCamera.transform.position),Is.LessThan(.0001f));
             Assert.That(Quaternion.Angle(cameraRotation,input.ViewCamera.transform.rotation),Is.LessThan(.001f));
         }
+        [UnityTest] public IEnumerator TapToReleaseDropsOnTouchUpAfterTapButNotAfterDrag()
+        {
+            input.TapToRelease = true;
+            touchscreen = InputSystem.AddDevice<Touchscreen>();
+            var pending = session.Pending;
+            Vector2 point = input.ViewCamera.WorldToScreenPoint(pending.transform.position);
+            Vector2 dragEnd = point + Vector2.right * Mathf.Max(45, Screen.height * .02f);
+
+            Touch(1, UnityEngine.InputSystem.TouchPhase.Began, point);
+            yield return null;
+            Touch(1, UnityEngine.InputSystem.TouchPhase.Moved, dragEnd);
+            yield return null;
+            Touch(1, UnityEngine.InputSystem.TouchPhase.Ended, point);
+            yield return null;
+            Assert.That(session.Pending, Is.SameAs(pending));
+
+            Touch(2, UnityEngine.InputSystem.TouchPhase.Began, point);
+            yield return null;
+            Assert.That(session.Pending, Is.SameAs(pending));
+            Touch(2, UnityEngine.InputSystem.TouchPhase.Ended, point);
+            yield return null;
+            Assert.That(pending.Released, Is.True);
+            Assert.That(session.Pending, Is.Not.SameAs(pending));
+        }
         IEnumerator Orbit(Vector2 delta)
         {
             Pointer(Blank,true);yield return null;
